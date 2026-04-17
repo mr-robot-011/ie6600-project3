@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U.S. Housing Affordability | IE6600 Project 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #faf9f6;
+    --accent: #c0392b;
+    --accent-light: #e74c3c;
+    --steel: #4a5568;
+    --mist: #e8e6e1;
+    --deep: #0f0f1a;
+    --gold: #d4a03c;
+    --teal: #1a6b5a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Source Sans 3', Georgia, serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- HERO ---- */
+  .hero {
+    min-height: 100vh;
+    background: var(--deep);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(192,57,43,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 30%, rgba(26,107,90,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(212,160,60,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 100px;
+    padding: 0.4rem 1.4rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    line-height: 1.1;
+    max-width: 900px;
+    font-weight: 400;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+
+  .hero h1 em {
+    color: var(--accent-light);
+    font-style: normal;
+  }
+
+  .hero-sub {
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.55);
+    max-width: 620px;
+    margin-top: 1.5rem;
+    font-weight: 300;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .hero-meta {
+    margin-top: 3rem;
+    display: flex;
+    gap: 3rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.8s 0.45s ease both;
+  }
+
+  .hero-meta div {
+    text-align: center;
+  }
+
+  .hero-meta .num {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 2.4rem;
+    color: var(--gold);
+    display: block;
+  }
+
+  .hero-meta .label {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.3);
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; transform: translateX(-50%) translateY(0); }
+    50% { opacity: 0.7; transform: translateX(-50%) translateY(4px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---- NAV ---- */
+  .sticky-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(250,249,246,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--mist);
+    padding: 0;
+  }
+
+  .sticky-nav ul {
+    display: flex;
+    list-style: none;
+    max-width: 1100px;
+    margin: 0 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sticky-nav ul::-webkit-scrollbar { display: none; }
+
+  .sticky-nav a {
+    display: block;
+    padding: 1rem 1.4rem;
+    text-decoration: none;
+    color: var(--steel);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .sticky-nav a:hover,
+  .sticky-nav a.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ---- CONTENT ---- */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  section {
+    padding: 5rem 0;
+    border-bottom: 1px solid var(--mist);
+  }
+
+  section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+  }
+
+  h2 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 2.4rem;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    color: var(--ink);
+  }
+
+  h3 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin: 2.5rem 0 1rem;
+    color: var(--ink);
+  }
+
+  p {
+    font-size: 1.05rem;
+    color: var(--steel);
+    margin-bottom: 1.2rem;
+    max-width: 680px;
+  }
+
+  /* ---- VIZ CARDS ---- */
+  .viz-card {
+    margin: 3rem 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 12px 40px rgba(0,0,0,0.06);
+    transition: box-shadow 0.3s;
+  }
+
+  .viz-card:hover {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.1);
+  }
+
+  .viz-card-header {
+    padding: 1.5rem 2rem 1rem;
+    border-bottom: 1px solid #f0efec;
+  }
+
+  .viz-card-header .viz-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    font-weight: 500;
+  }
+
+  .viz-card-header h3 {
+    font-size: 1.25rem;
+    margin: 0.3rem 0 0;
+    color: var(--ink);
+  }
+
+  .viz-frame-wrap {
+    position: relative;
+    width: 100%;
+    height: 550px;
+    background: #fafafa;
+  }
+
+  .viz-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  .viz-frame-wrap .loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--steel);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    pointer-events: none;
+  }
+
+  .viz-card-footer {
+    padding: 1.2rem 2rem 1.5rem;
+    border-top: 1px solid #f0efec;
+  }
+
+  .viz-card-footer p {
+    font-size: 0.92rem;
+    color: #6b7280;
+    margin-bottom: 0;
+    max-width: 100%;
+  }
+
+  .viz-frame-wrap.tall { height: 750px; }
+
+  /* ---- FINDINGS GRID ---- */
+  .findings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  .finding-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
+    border-left: 3px solid var(--accent);
+    transition: transform 0.2s;
+  }
+
+  .finding-card:hover { transform: translateY(-2px); }
+
+  .finding-card h4 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 400;
+    margin-bottom: 0.6rem;
+    color: var(--ink);
+  }
+
+  .finding-card p {
+    font-size: 0.9rem;
+    color: var(--steel);
+    margin-bottom: 0;
+    max-width: 100%;
+  }
+
+  .finding-card:nth-child(2) { border-left-color: var(--teal); }
+  .finding-card:nth-child(3) { border-left-color: var(--gold); }
+  .finding-card:nth-child(4) { border-left-color: #6366f1; }
+
+  /* ---- STAT STRIP ---- */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin: 3rem 0;
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--mist);
+    border-bottom: 1px solid var(--mist);
+  }
+
+  .stat-item { text-align: center; }
+
+  .stat-item .stat-val {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 2.2rem;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-item .stat-desc {
+    font-size: 0.78rem;
+    color: var(--steel);
+    letter-spacing: 0.04em;
+    margin-top: 0.3rem;
+  }
+
+  /* ---- FOOTER ---- */
+  footer {
+    background: var(--deep);
+    color: rgba(255,255,255,0.5);
+    padding: 3rem 2rem;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+
+  footer a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+  }
+
+  footer .footer-links {
+    margin-top: 1rem;
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 768px) {
+    .findings-grid { grid-template-columns: 1fr; }
+    .stat-strip { grid-template-columns: 1fr 1fr; }
+    .hero-meta { gap: 1.5rem; }
+    .viz-frame-wrap { height: 400px; }
+    .viz-frame-wrap.tall { height: 550px; }
+    section { padding: 3rem 0; }
+  }
+
+  /* ---- SCROLL REVEAL ---- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- ======== HERO ======== -->
+<div class="hero">
+  <div class="hero-badge">IE6600 &middot; Spring 2026 &middot; Group 14</div>
+  <h1>The Geography of<br><em>Housing Cost Burden</em><br>in America</h1>
+  <p class="hero-sub">An interactive geospatial analysis of U.S. housing affordability using HUD&rsquo;s CHAS data, spanning 3,222 counties and 131 million households.</p>
+  <div class="hero-meta">
+    <div><span class="num">3,222</span><span class="label">Counties Analyzed</span></div>
+    <div><span class="num">131M</span><span class="label">Households</span></div>
+    <div><span class="num">8</span><span class="label">Interactive Visualizations</span></div>
+    <div><span class="num">2018–22</span><span class="label">ACS 5-Year Data</span></div>
+  </div>
+  <div class="scroll-hint">↓ Scroll to explore</div>
+</div>
+
+<!-- ======== STICKY NAV ======== -->
+<nav class="sticky-nav">
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#maps">Choropleth Maps</a></li>
+    <li><a href="#comparisons">State Comparisons</a></li>
+    <li><a href="#analysis">Deep Analysis</a></li>
+    <li><a href="#findings">Key Findings</a></li>
+    <li><a href="#data">Data & Methods</a></li>
+  </ul>
+</nav>
+
+<!-- ======== OVERVIEW ======== -->
+<section id="overview">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Overview</div>
+      <h2>When housing costs consume too much income, everything else suffers</h2>
+      <p>A household is considered <strong>cost burdened</strong> when it spends more than 30% of its gross income on housing. Using HUD&rsquo;s Comprehensive Housing Affordability Strategy (CHAS) data&mdash;custom tabulations from the American Community Survey&mdash;this project maps where the crisis is deepest and who is most affected.</p>
+    </div>
+
+    <div class="stat-strip reveal">
+      <div class="stat-item">
+        <span class="stat-val">30%</span>
+        <span class="stat-desc">Cost burden threshold<br>(share of income on housing)</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">~28%</span>
+        <span class="stat-desc">Avg. county-level<br>overall cost burden rate</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">~47%</span>
+        <span class="stat-desc">Avg. county-level<br>renter cost burden rate</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">2&times;</span>
+        <span class="stat-desc">Renters burdened at<br>roughly double the owner rate</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== MAPS ======== -->
+<section id="maps">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Choropleth Maps</div>
+      <h2>Mapping cost burden across every U.S. county</h2>
+      <p>Hover over any county to see its exact cost burden rate, total households, and the breakdown between owners and renters. Darker shading indicates higher burden.</p>
+    </div>
+
+    <div class="viz-card reveal">
+      <div class="viz-card-header">
+        <span class="viz-num">VISUALIZATION 01</span>
+        <h3>Overall Housing Cost Burden by County</h3>
+      </div>
+      <div class="viz-frame-wrap">
+        <div class="loading">Loading interactive map&hellip;</div>
+        <iframe src="viz1_overall_cost_burden_map.html" loading="lazy"></iframe>
+      </div>
+      <div class="viz-card-footer">
+        <p>The Deep South and Appalachia show persistently high cost burden driven by low incomes, while coastal metros in California, Florida, and the Northeast corridor reflect high housing costs relative to earnings.</p>
+      </div>
+    </div>
+
+    <div class="viz-card reveal">
+      <div class="viz-card-header">
+        <span class="viz-num">VISUALIZATION 02</span>
+        <h3>Renter Cost Burden by County</h3>
+      </div>
+      <div class="viz-frame-wrap">
+        <div class="loading">Loading interactive map&hellip;</div>
+        <iframe src="viz2_renter_cost_burden_map.html" loading="lazy"></iframe>
+      </div>
+      <div class="viz-card-footer">
+        <p>Renters face dramatically higher burden rates in nearly every county. The map displays more intense coloring across virtually all regions, with rural Southern counties standing out where low incomes produce extreme renter burden even at modest rent levels.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== COMPARISONS ======== -->
+<section id="comparisons">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">State Comparisons</div>
+      <h2>The renter-owner gap persists in every state</h2>
+      <p>The red-blue gap below tells the story: renters are consistently more burdened than owners, regardless of geography. Hawaii, DC, and California lead in overall burden.</p>
+    </div>
+
+    <div class="viz-card reveal">
+      <div class="viz-card-header">
+        <span class="viz-num">VISUALIZATION 03</span>
+        <h3>Owner vs. Renter Cost Burden by State</h3>
+      </div>
+      <div class="viz-frame-wrap tall">
+        <div class="loading">Loading interactive chart&hellip;</div>
+        <iframe src="viz3_state_owner_renter_comparison.html" loading="lazy"></iframe>
+      </div>
+      <div class="viz-card-footer">
+        <p>All 50 states and DC sorted by overall cost burden. The consistent gap between blue (owner) and red (renter) bars underscores a nationwide pattern: renters face roughly double the burden of homeowners.</p>
+      </div>
+    </div>
+
+    <div class="viz-card reveal">
+      <div class="viz-card-header">
+        <span class="viz-num">VISUALIZATION 04</span>
+        <h3>Top 25 Most Cost-Burdened Counties</h3>
+      </div>
+      <div class="viz-frame-wrap">
+        <div class="loading">Loading interactive chart&hellip;</div>
+        <iframe src="viz4_top25_cost_burdened_counties.html" loading="lazy"></iframe>
+      </div>
+      <div class="viz-card-footer">
+        <p>Filtered to counties with 1,000+ households and colored by Census region. The list includes South Texas border counties, Alaska census areas, Native American reservations, and major urban centers like Bronx County and Miami-Dade.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== ANALYSIS ======== -->
+<section id="analysis">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Deep Analysis</div>
+      <h2>Patterns, distributions, and correlations</h2>
+      <p>Beyond mapping, these visualizations reveal structural relationships in the data&mdash;how owner and renter burden relate, how regions compare, where the volume of burdened households is concentrated, and what drives overall state-level burden.</p>
+    </div>
+
+    <div class="viz-card reveal">
+      <div class="viz-card-header">
+        <span class="viz-num">VISUALIZATION 05</span>
+        <h3>Owner vs. Renter Cost Burden &mdash; County Scatter</h3>
+      </div>
+      <div class="viz-frame-wrap">
+        <div class="loading">Loading interactive chart&hellip;</div>
+        <iframe src="viz5_owner_vs_renter_scatter.html" loading="lazy"></iframe>
+      </div>
+      <div class="viz-card-footer">
+        <p>Nearly every county sits above the 45&deg; equal-burden line, confirming renters are more burdened almost universally. Bubble size reflects household count; color shows Census region.</p>
+      </div>
+    </div>
+
+    <div class="viz-card reveal">
+      <div class="viz-card-header">
+        <span class="viz-num">VISUALIZATION 06</span>
+        <h3>Regional Distribution of Cost Burden Rates</h3>
+      </div>
+      <div class="viz-frame-wrap">
+        <div class="loading">Loading interactive chart&hellip;</div>
+        <iframe src="viz6_regional_boxplot.html" loading="lazy"></iframe>
+      </div>
+      <div class="viz-card-footer">
+        <p>The West shows the widest spread, the South has the highest median renter burden, and the Midwest displays the most compressed distributions with the lowest medians overall.</p>
+      </div>
+    </div>
+
+    <div class="viz-card reveal">
+      <div class="viz-card-header">
+        <span class="viz-num">VISUALIZATION 07</span>
+        <h3>Treemap: Burdened Households by Region &amp; State</h3>
+      </div>
+      <div class="viz-frame-wrap">
+        <div class="loading">Loading interactive chart&hellip;</div>
+        <iframe src="viz7_treemap_region_state.html" loading="lazy"></iframe>
+      </div>
+      <div class="viz-card-footer">
+        <p>Tile size represents the absolute count of cost-burdened households; color intensity shows the rate. California and Texas dominate in volume, while Hawaii and Florida show the deepest color.</p>
+      </div>
+    </div>
+
+    <div class="viz-card reveal">
+      <div class="viz-card-header">
+        <span class="viz-num">VISUALIZATION 08</span>
+        <h3>Renter Share vs. Overall Cost Burden by State</h3>
+      </div>
+      <div class="viz-frame-wrap">
+        <div class="loading">Loading interactive chart&hellip;</div>
+        <iframe src="viz8_renter_share_vs_cost_burden.html" loading="lazy"></iframe>
+      </div>
+      <div class="viz-card-footer">
+        <p>A clear positive correlation: states with more renters have higher aggregate burden. New York and California lead on both axes; West Virginia is an outlier with high burden despite low renter share, driven by low owner incomes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== FINDINGS ======== -->
+<section id="findings">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Key Findings</div>
+      <h2>What the data reveals</h2>
+    </div>
+
+    <div class="findings-grid reveal">
+      <div class="finding-card">
+        <h4>It&rsquo;s not just coastal cities</h4>
+        <p>Rural counties in the Deep South and Appalachia show some of the highest cost burden rates in the country, driven by low incomes rather than high rents. Housing affordability is a nationwide challenge.</p>
+      </div>
+      <div class="finding-card">
+        <h4>Renters bear the brunt</h4>
+        <p>Renter cost burden rates are roughly double owner rates in virtually every state. The disparity is most extreme in high-cost metro areas, but persists even in low-cost regions.</p>
+      </div>
+      <div class="finding-card">
+        <h4>Regional variation is enormous</h4>
+        <p>The West spans from 5% to 70%+ county burden rates. The Midwest is most compressed. The South shows the highest median renter burden, and the Northeast has consistently elevated rates.</p>
+      </div>
+      <div class="finding-card">
+        <h4>Volume vs. rate tell different stories</h4>
+        <p>California and Texas have the most burdened households by sheer count, but smaller states like Hawaii and New Mexico have the highest rates. Federal allocation must account for both dimensions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== DATA & METHODS ======== -->
+<section id="data">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Data &amp; Methods</div>
+      <h2>How this analysis was built</h2>
+      <p><strong>Dataset:</strong> HUD Comprehensive Housing Affordability Strategy (CHAS) data, 2018&ndash;2022 ACS 5-Year Estimates. Downloaded from <a href="https://www.huduser.gov/portal/datasets/cp.html" style="color:var(--accent)">huduser.gov</a> via <a href="https://catalog.data.gov/dataset/comprehensive-housing-affordability-strategy-chas-2008-2010" style="color:var(--accent)">data.gov</a>.</p>
+      <p><strong>Tools:</strong> Python (Pandas, NumPy), Plotly for interactive visualizations, Jupyter Notebook for reproducible analysis. All visualizations saved as standalone HTML files.</p>
+      <p><strong>Key metric:</strong> Cost burden is defined as housing costs exceeding 30% of gross household income. Derived from CHAS Table 9, which provides counts of households by tenure, income level, and degree of cost burden for every U.S. county.</p>
+      <p><strong>Scope:</strong> 3,222 counties at the county level (summary level 050) and 52 entities at the state level (summary level 040). Puerto Rico is included in county maps but excluded from regional analyses.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======== FOOTER ======== -->
+<footer>
+  <p>IE6600 Computation and Visualization for Analytics &middot; Spring 2026 &middot; Northeastern University</p>
+  <p style="margin-top:0.5rem;">Group 14 &middot; Project 3: Geospatial Data Analysis and Interactive Visualization</p>
+  <div class="footer-links">
+    <a href="https://www.huduser.gov/portal/datasets/cp.html">HUD CHAS Data</a>
+    <a href="https://catalog.data.gov/">data.gov</a>
+    <a href="https://plotly.com/python/">Plotly</a>
+  </div>
+</footer>
+
+<!-- ======== SCROLL REVEAL JS ======== -->
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Active nav highlighting
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.sticky-nav a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.remove('active');
+      if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
